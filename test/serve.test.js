@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { serve } = require("../src/serve");
+const { serve, freshBuild } = require("../src/serve");
 
 test("preview serves the page, survives a broken build and reloads on change", { timeout: 10000 }, async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cv-serve-"));
@@ -38,4 +38,16 @@ test("preview serves the page, survives a broken build and reloads on change", {
     server.closeAllConnections();
     server.close();
   }
+});
+
+test("each rebuild picks up edits to the build code itself", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cv-fresh-"));
+  const script = path.join(dir, "build.js");
+  const out = path.join(dir, "out.html");
+  const write = (text) =>
+    fs.writeFileSync(script, `require("fs").writeFileSync(${JSON.stringify(out)}, "${text}")`);
+  write("one");
+  assert.equal(freshBuild({ script, out }), "one");
+  write("two");
+  assert.equal(freshBuild({ script, out }), "two");
 });

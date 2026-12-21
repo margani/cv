@@ -1,13 +1,21 @@
 // Local preview: rebuild on changes in src/ and reload the open page. Replaces
 // light-server, whose dependency tree kept raising security alerts.
+const { execFileSync } = require("child_process");
 const fs = require("fs");
 const http = require("http");
-const { build } = require("./build");
+const path = require("path");
 
 // Added to the response only, so dist/index.html stays script-free.
 const RELOAD = '<script>new EventSource("/reload").onmessage = () => location.reload()</script>';
 
-function serve({ port = 4000, watch = "src", render = build } = {}) {
+// A new process each time: an in-process build keeps the lib.js and build.js
+// that were loaded at start, so edits to them never showed up.
+function freshBuild({ script = path.join("src", "build.js"), out = path.join("dist", "index.html") } = {}) {
+  execFileSync(process.execPath, [script], { stdio: ["ignore", "inherit", "pipe"] });
+  return fs.readFileSync(out, "utf8");
+}
+
+function serve({ port = 4000, watch = "src", render = freshBuild } = {}) {
   let html = render();
   const clients = new Set();
   const server = http.createServer((request, response) => {
@@ -48,4 +56,4 @@ if (require.main === module) {
   serve().on("listening", () => console.log("http://127.0.0.1:4000/"));
 }
 
-module.exports = { serve };
+module.exports = { serve, freshBuild };
