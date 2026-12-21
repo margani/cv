@@ -23,3 +23,7 @@ No sandbox or production deploy: merging to `main` only regenerates the PDF in C
   show the HEAD date (3 Nov 2026) instead of the last `cv.json` commit.
 - 2026-11-15: Date math is whole calendar months (`dateDiff`); the old 30/365-day
   version returned an empty span for Feb to Mar.
+- 2026-12-21: Keep the layout one column. A side column spliced contact lines into the
+  summary in the PDF text layer (what recruiter parsers read); `verify:pdf` checks it.
+- 2026-12-21: `break-inside: avoid` on a role pushed to page 2 doubles its PDF bookmark
+  ("DevOps EngineerDevOps Engineer"). Roles may split between bullets; keep it that way.

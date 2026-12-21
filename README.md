@@ -18,7 +18,8 @@ The existing PDF is kept when only Chrome's timestamp would change.
 ## Test
 
 `npm test` runs the unit and build tests; `npm run verify:pdf` checks the
-generated PDF (page count, embedded non-Type-3 fonts, tags, text layer) and
+generated PDF (page count, embedded non-Type-3 fonts, tags, text that extracts in
+reading order, clickable links, bookmarks) and
 needs `poppler-utils`.
 
 `updated <date>` in the page is the last commit that touched `src/cv.json`; set

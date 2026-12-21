@@ -2,6 +2,7 @@
 const { execFileSync } = require("child_process");
 const fs = require("fs");
 const path = require("path");
+const { splitPassages, expectedLinks, bookmarkTitles, doubledTitles } = require("./pdf-checks");
 
 const data = JSON.parse(fs.readFileSync("src/cv.json", "utf8"));
 const file = path.join("latest", data.output.fileName);
@@ -41,7 +42,21 @@ const text = run("pdftotext", [file, "-"]);
 check("contains name", text.includes(data.name), "name missing from text layer");
 check("contains email", text.includes(data.details.email), "email missing from text layer");
 
-if (failures.length || ran < 6) {
+// Recruiter software reads the text layer: a side column once spliced the
+// contact lines into the middle of the summary.
+const split = splitPassages(data, text);
+check("every passage extracts whole and in order", split.length === 0, `${split.length} split, missing or out of order, first: ${split[0]?.slice(0, 60)}`);
+
+const urls = run("pdfinfo", ["-url", file]);
+const unlinked = expectedLinks(data).filter((link) => !urls.includes(link));
+check("every link is clickable", unlinked.length === 0, unlinked.join(", "));
+
+const titles = bookmarkTitles(fs.readFileSync(file));
+check("has bookmarks", titles.length > 1, `got ${titles.length}`);
+const doubled = doubledTitles(titles);
+check("no doubled bookmark titles", titles.length > 1 && doubled.length === 0, doubled.join(", "));
+
+if (failures.length || ran < 11) {
   console.error(`${failures.length} failed, ${ran} ran`);
   process.exit(1);
 }
