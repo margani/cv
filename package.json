@@ -7,7 +7,7 @@
     "build:pdf": "npm run build && node src/build-pdf.js",
     "test": "node --test test/",
     "verify:pdf": "node src/verify-pdf.js",
-    "serve": "npm run build && light-server --serve dist --open --delay 100 --watchexp \"src/** # npm run build # reload\""
+    "serve": "node src/serve.js"
   },
   "repository": {
     "type": "git",
@@ -26,7 +26,6 @@
   "devDependencies": {
     "@fontsource/open-sans": "^5.3.1",
     "ionicons": "^8.1.1",
-    "light-server": "^2.9.1",
     "nunjucks": "^3.2.4",
     "nunjucks-date": "^1.5.0",
     "puppeteer": "^26.1.0"
@@ -34,10 +33,5 @@
   "private": true,
   "engines": {
     "node": ">=20"
-  },
-  "overrides": {
-    "minimatch": "^3.1.4",
-    "morgan": "^1.12.1",
-    "serve-static": "^1.16.3"
   }
 }
