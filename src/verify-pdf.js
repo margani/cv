@@ -45,7 +45,7 @@ check("contains email", text.includes(data.details.email), "email missing from t
 // Recruiter software reads the text layer: a side column once spliced the
 // contact lines into the middle of the summary.
 const split = splitPassages(data, text);
-check("every passage extracts in one piece", split.length === 0, `${split.length} split or missing, first: ${split[0]?.slice(0, 60)}`);
+check("every passage extracts whole and in order", split.length === 0, `${split.length} split, missing or out of order, first: ${split[0]?.slice(0, 60)}`);
 
 const urls = run("pdfinfo", ["-url", file]);
 const unlinked = expectedLinks(data).filter((link) => !urls.includes(link));

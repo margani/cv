@@ -6,22 +6,35 @@ function squash(text) {
   return String(text).replace(/[^\p{L}\p{N}]/gu, "");
 }
 
-// Every sentence in cv.json that a parser must be able to read in one piece.
+// Everything in cv.json a parser must be able to read, in the order the page
+// shows it.
 function passages(data) {
-  const out = [...[data.summary].flat()];
+  const out = [data.title, data.details.location, data.details.email, ...[data.summary].flat()];
   for (const skill of data.skills) out.push(skill.label ? `${skill.label}: ${skill.items}` : skill);
   for (const job of data.history.employment) {
-    out.push(job.employer);
-    for (const position of job.positions || [job]) out.push(position.title, ...[position.description || []].flat());
+    if (job.positions) out.push(job.employer);
+    for (const position of job.positions || [job]) {
+      out.push(position.title, job.positions ? null : job.employer, ...[position.description || []].flat());
+    }
+  }
+  for (const role of data.history.earlier || []) {
+    out.push(role.note || `${role.title}, ${role.employer}, ${role.location}`);
   }
   for (const education of data.history.education) out.push(education.school, education.description);
-  for (const project of data.projects || []) out.push(project.description);
+  for (const project of data.projects || []) out.push(project.title, project.description);
   return out.filter(Boolean);
 }
 
+// Passages that are split, missing, or come before the one preceding them.
 function splitPassages(data, text) {
   const haystack = squash(text);
-  return passages(data).filter((p) => !haystack.includes(squash(p)));
+  let from = 0;
+  return passages(data).filter((passage) => {
+    const at = haystack.indexOf(squash(passage), from);
+    if (at < 0) return true;
+    from = at + squash(passage).length;
+    return false;
+  });
 }
 
 function expectedLinks(data) {
