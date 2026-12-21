@@ -13,7 +13,8 @@ The existing PDF is kept when only Chrome's timestamp would change.
 
 ## Run
 
-`npm run serve` serves the page with live reload.
+`npm run serve` previews the page on http://127.0.0.1:4000/ and reloads it when
+something in `src/` changes.
 
 ## Test
 
